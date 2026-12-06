@@ -1,4 +1,6 @@
 sdcard/*
 *.o
+*.obj
+*.efi
 *.img
 bin/*
