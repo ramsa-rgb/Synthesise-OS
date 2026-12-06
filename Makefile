@@ -1,5 +1,8 @@
 all : ARMv6 X86
 
+cl = C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\Hostx64\x86\cl.exe
+link = C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\Hostx64\x86\link.exe
+
 ARMv6_SRCDRIVERS = src/boot/ARMv6/drivers
 ARMv6_OBJDRIVERS = obj/boot/ARMv6/drivers
 
@@ -54,7 +57,7 @@ ARMv6_BOOT :
 
 	arm-none-eabi-gcc -mlittle-endian -mcpu=arm1176jzf-s -mfpu=vfpv2 -mfloat-abi=hard -nostdlib --sysroot=src/boot/ARMv6 -T linker.ld \
 		src/boot/ARMv6/main.s src/boot/ARMv6/boot.c \
-		$(ARMv6_OBJDRIVERS)/io/gpio.o $(ARMv6_OBJDRIVERS)/io/mmc.o \
+		$(ARMv6_OBJDRIVERS)/io/gpio.o $(ARMv6_OBJDRIVERS)/io/mmc.o $(ARMv6_OBJDRIVERS)/io/dma.o \
 		$(ARMv6_OBJDRIVERS)/memory/memory.o $(ARMv6_OBJDRIVERS)/memory/mmu.o \
 		$(ARMv6_OBJDRIVERS)/uart/pl011.o $(ARMv6_OBJDRIVERS)/uart/mini.o $(ARMv6_OBJDRIVERS)/uart/uart.o \
 		$(ARMv6_OBJDRIVERS)/etc/delay.o $(ARMv6_OBJDRIVERS)/etc/math.o $(ARMv6_OBJDRIVERS)/etc/string.o \
@@ -62,7 +65,7 @@ ARMv6_BOOT :
 
 
 X86 : X86_INIT X86_BOOT
-	xorriso -as mkisofs -o "bin/Synthesise OS.iso" -iso-level 4 -r -J -eltorito-alt-boot -b boot/bios/boot -no-emul-boot -boot-load-size 8 -boot-info-table iso/
+	xorriso -as mkisofs -o "bin/Synthesise OS.iso" -iso-level 4 -r -J -eltorito-alt-boot -b boot/bios/boot -no-emul-boot -boot-load-size 8 -boot-info-table -eltorito-alt-boot -e boot/uefi/ESP.img -no-emul-boot iso/
 
 ifeq ("$(wildcard obj/boot/x86)", "")
 ifeq ($(OS), Windows_NT)
@@ -79,6 +82,19 @@ endif
 X86_BOOT:
     # BIOS
 	nasm -f bin src/boot/x86/bios/main.s -o iso/boot/bios/boot
+
+    # UEFI
+	$(cl) /Isrc/BOOT/UEFI /arch:IA32 /nologo /c /GS- /GR- /Oi- src/boot/x86/uefi/main.c /Foobj/boot/x86/uefi/main.obj
+	$(link) /SUBSYSTEM:EFI_APPLICATION /ENTRY:EFI_MAIN /MACHINE:X86 /OUT:obj/boot/x86/uefi/BOOTIA32.EFI obj/boot/x86/uefi/main.obj
+
+	del iso\BOOT\UEFI\ESP.img
+	fsutil file createnew iso/BOOT/UEFI/ESP.img 10485760
+
+	mkfs.vfat iso/BOOT/UEFI/ESP.img
+
+	mmd -i iso/BOOT/UEFI/ESP.img ::/EFI
+	mmd -i iso/BOOT/UEFI/ESP.img ::/EFI/BOOT
+	mcopy -i iso/BOOT/UEFI/ESP.img obj/boot/x86/uefi/BOOTIA32.EFI ::/EFI/BOOT
 
 
 ifeq ($(OS), Windows_NT)

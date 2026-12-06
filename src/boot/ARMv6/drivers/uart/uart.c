@@ -4,7 +4,7 @@
 #include "pl011.h"
 
 // 0이면 Mini, 1이면 PL011.
-unsigned int UartMode = 0;
+unsigned int UartMode = 1;
 
 void uart_init() {
     if (UartMode == 0) {

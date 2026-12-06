@@ -2,7 +2,9 @@
 #include "drivers/memory/memory.h"
 #include "drivers/io/gpio.h"
 #include "drivers/io/mmc.h"
+#include "drivers/io/dma.h"
 #include "drivers/uart/uart.h"
+#include "drivers/uart/pl011.h"
 #include "drivers/etc/string.h"
 
 void start() {
@@ -100,55 +102,43 @@ void main() {
     print_c('\r'); 
     print_c('\n');
 
-    char* config = (char*)mmc_read(List[4], 0);
-    print_str(config);
-
-    /*int* a = kmalloc(20);
-    int* b = kmalloc(20);
+    //char* config = (char*)mmc_read(List[4], 0);
+    //print_str(config);
     
-    a[0] = 1;
-    a[1] = 2;
-    a[2] = 3;
-    a[3] = 4;
-    a[4] = 5;
+    //dma_enable(0);
+    //unsigned int* dmaresult = pl011dma();
 
-    b[0] = 1;
-    b[1] = 3;
-    b[2] = 5;
-    b[3] = 7;
-    b[4] = 9;
+    dma_enable(0);
+    unsigned int* CB = dma_struct();
 
-    for (int i = 0; i<5; i++) {
-        if (b[2] == a[i]) {
-            print_c('1');
-        } else if (b[2] > a[i]) {
-            int s = 0;
-            for (int n = 3; n<5; n++) {
-                if (b[n] == a[i]) {
-                    s = 1;
-                    break;
-                }
-            }
-            if (s == 1) {
-                print_c('1');
-            } else {
-                print_c('0');
-            }
-        } else if (b[2] < a[1]) {
-            int s = 0;
-            for (int n = 1; n>-1; n--) {
-                if (b[n] == a[i]) {
-                    s = 1;
-                    break;
-                }
-            }
-            if (s == 1) {
-                print_c('1');
-            } else {
-                print_c('0');
-            }
-        }
-    }*/
+    unsigned int rTI = 0;
+    unsigned int rSRC = (unsigned int)Text0;
+    unsigned int* rDEST = kmalloc(16);
+    unsigned int rLength = 16;
+
+    rTI = rTI | (1 << 3);
+    rTI = rTI | (1 << 5);
+    rTI = rTI | (1 << 9);
+
+    CB[0] = rTI;
+    CB[1] = rSRC | 0xc0000000;
+    CB[2] = (unsigned int)rDEST | 0xc0000000;
+    CB[3] = rLength;
+
+    dma_setcb(0, (unsigned int)CB | 0xc0000000);
+
+    dma_setactive(0, 1); // DMA 성공 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+    print_str(Text0);
+    print_c('\r'); 
+    print_c('\n');
+
+    print_c('D');
+    print_c('O');
+    print_c('N');
+    print_c('E');
+    print_c('\r');
+    print_c('\n');
 
     gpiomode(4, OUTPUT);
     gpiomode(17, OUTPUT);

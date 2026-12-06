@@ -35,5 +35,6 @@ void pl011disable();
 void pl011init();
 void pl011write(char c);
 char pl011read();
+unsigned int* pl011dma();
 
 #endif

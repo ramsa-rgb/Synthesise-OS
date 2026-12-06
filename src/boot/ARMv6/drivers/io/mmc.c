@@ -131,10 +131,16 @@ unsigned int* mmc_read(unsigned int RCA, unsigned int Sector) {
     }
     print_c('C');
 
-    mem32write(MMC_BASE + INTERRUPT, 0xFFFFFFFF);
+    if ((mem32read(MMC_BASE + INTERRUPT) >> 5 ) & 1 == 1) {
+        mem32write(MMC_BASE + INTERRUPT, 0xFFFFFFFF);
 
-    for (int i = 0; i < 128; i++) {
-        Block[i] = mem32read(MMC_BASE + DATA);
+        print_c('D');
+        
+        for (int i = 0; i < 128; i++) {
+            Block[i] = mem32read(MMC_BASE + DATA);
+        }
+    } else {
+        print_c('E');
     }
 
     return Block;
