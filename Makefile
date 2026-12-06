@@ -3,8 +3,8 @@ all : ARMv6 X86
 cl = C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.52.37025\bin\Hostx64\x86\cl.exe
 link = C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.52.37025\bin\Hostx64\x86\link.exe
 
-ARMv6_SRCDRIVERS = src/boot/ARMv6/drivers
-ARMv6_OBJDRIVERS = obj/boot/ARMv6/drivers
+ARMv6_SRC = src/boot/ARMv6
+ARMv6_OBJ = obj/boot/ARMv6
 
 ifeq ($(OS), Windows_NT)
 ARMv6 : ARMv6_INIT ARMv6_BOOT
@@ -56,11 +56,11 @@ ARMv6_BOOT :
 	make -C src/boot/ARMv6/drivers/etc
 
 	arm-none-eabi-gcc -mlittle-endian -mcpu=arm1176jzf-s -mfpu=vfpv2 -mfloat-abi=hard -nostdlib --sysroot=src/boot/ARMv6 -T linker.ld \
-		src/boot/ARMv6/main.s src/boot/ARMv6/boot.c \
-		$(ARMv6_OBJDRIVERS)/io/gpio.o $(ARMv6_OBJDRIVERS)/io/mmc.o $(ARMv6_OBJDRIVERS)/io/dma.o \
-		$(ARMv6_OBJDRIVERS)/memory/memory.o $(ARMv6_OBJDRIVERS)/memory/mmu.o \
-		$(ARMv6_OBJDRIVERS)/uart/pl011.o $(ARMv6_OBJDRIVERS)/uart/mini.o $(ARMv6_OBJDRIVERS)/uart/uart.o \
-		$(ARMv6_OBJDRIVERS)/etc/delay.o $(ARMv6_OBJDRIVERS)/etc/math.o $(ARMv6_OBJDRIVERS)/etc/string.o \
+		$(ARMv6_SRC)/main.s $(ARMv6_SRC)/boot.c \
+		$(ARMv6_OBJ)/drivers/io/gpio.o $(ARMv6_OBJ)/drivers/io/mmc.o $(ARMv6_OBJ)/drivers/io/dma.o \
+		$(ARMv6_OBJ)/drivers/memory/memory.o $(ARMv6_OBJ)/drivers/memory/mmu.o \
+		$(ARMv6_OBJ)/drivers/uart/pl011.o $(ARMv6_OBJ)/drivers/uart/mini.o $(ARMv6_OBJ)/drivers/uart/uart.o \
+		$(ARMv6_OBJ)/drivers/etc/delay.o $(ARMv6_OBJ)/drivers/etc/math.o $(ARMv6_OBJ)/drivers/etc/string.o \
 		-o sdcard/SBOOT.img -lgcc
 
 
@@ -105,6 +105,7 @@ clean:
 	del obj\boot\ARMv6\drivers\memory\*.* /F /Q
 	del obj\boot\ARMv6\drivers\uart\*.* /F /Q
 	del obj\boot\ARMv6\drivers\etc\*.* /F /Q
+	del obj\boot\x86\uefi\*.* /F /Q
 else
 clean:
 	rm --force obj\boot\ARMv6\*.*
