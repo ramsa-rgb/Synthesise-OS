@@ -71,9 +71,11 @@ ifeq ("$(wildcard obj/boot/x86)", "")
 ifeq ($(OS), Windows_NT)
 X86_INIT :
 	-mkdir obj\boot\x86
+	-mkdir obj\boot\x86\uefi
 else
 X86_INIT :
 	-mkdir obj/boot/x86
+	-mkdir obj/boot/x86/uefi
 endif
 else
 X86_INIT :
