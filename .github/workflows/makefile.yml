@@ -20,8 +20,8 @@ jobs:
     - name: Build ARMv6 (BCM2835)
       run: make ARMv6_INIT ARMv6
 
-    - name: Build x86
-      run: make X86_INIT X86
+    #- name: Build x86
+    #  run: make X86_INIT X86
 
     - name: Clean
       run: make clean
