@@ -32,8 +32,7 @@
 #define SPI_INT_SOT 0xf0
 #define SLOTISR_VER 0xfc
 
-// 0~3 CID 4 RCA
-unsigned int* mmc_init();
+void mmc_init();
 unsigned int* mmc_read(unsigned int RCA, unsigned int Sector);
 
 #endif

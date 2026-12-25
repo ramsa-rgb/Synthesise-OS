@@ -33,8 +33,11 @@ typedef struct {
 void pl011enable();
 void pl011disable();
 void pl011init();
+
+void pl011int();
+void pl011isr();
+
 void pl011write(char c);
 char pl011read();
-unsigned int* pl011dma();
 
 #endif

@@ -41,7 +41,6 @@ unsigned int* kmalloc(unsigned short Size) {
     unsigned short HeapSize = 0;
     unsigned short HeapFlags = 0;
 
-    print_c('F');
 
     while (1) {
         FirstMeta = mem32read(HeapPointer);
@@ -57,7 +56,6 @@ unsigned int* kmalloc(unsigned short Size) {
 
             mem32write(HeapPointer, Meta);
 
-            print_c('A');
             return (unsigned int*)(HeapPointer + 4); // 진짜 데이터만 반환.
         } else {
             // 있다면 쓰고 있는지 확인
@@ -84,7 +82,6 @@ unsigned int* kmalloc(unsigned short Size) {
 
                         mem32write(HeapPointer + Size + 4, BMeta);                        
 
-                        print_c('B');
                         return (unsigned int*)(HeapPointer + 4); // 진짜 데이터만 반환.
                     } else {
                         // 작다면 이 힙이 다 먹기
@@ -94,18 +91,15 @@ unsigned int* kmalloc(unsigned short Size) {
 
                         mem32write(HeapPointer, Meta);
 
-                        print_c('C');
                         return (unsigned int*)(HeapPointer + 4); // 진짜 데이터만 반환.
                     }
                 } else {
                     // 다음 블록
                     HeapPointer += HeapSize + 4;
-                    print_c('D');
                 }
             } else {
                 // 쓰고 있다면
                 HeapPointer += HeapSize + 4;
-                print_c('E');
             }
         }
     }
@@ -113,4 +107,11 @@ unsigned int* kmalloc(unsigned short Size) {
 
 unsigned short GetHeapSize(unsigned int* Heap) {
     return (unsigned short)(mem32read((unsigned int)Heap - 4) & 0xFFFF);
+}
+
+// size는 4바이트 경계 지켜야 함.
+void kmemcpy(unsigned int dest, unsigned int src, unsigned int size) {
+    for (int i = 0; i < (size / 4); i++) {
+        mem32write(dest+i*4, mem32read(src)+i*4);
+    }
 }

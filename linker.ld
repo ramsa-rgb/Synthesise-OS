@@ -2,12 +2,12 @@ ENTRY(_start)
 
 MEMORY
 {
-    RAM (rwx) : ORIGIN = 0x00000000, LENGTH = 64M
+    RAM (rwx) : ORIGIN = 0x00008000, LENGTH = 64M
 }
 
 SECTIONS
 {
-    . = 0x00000000;
+    . = 0x00008000;
 
     .text : {
         *(.text._start)

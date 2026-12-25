@@ -15,5 +15,6 @@ void mem8write(unsigned int Address, unsigned char Data);
 void kfree(unsigned int* Heap);
 unsigned int* kmalloc(unsigned short Size);
 unsigned short GetHeapSize(unsigned int* Heap);
+void kmemcpy(unsigned int dest, unsigned int src, unsigned int size);
 
 #endif

@@ -5,6 +5,7 @@
 
 void uart_init();
 
+void print_hex(unsigned int ui);
 void print_c(char c);
 void print_str(char* c);
 

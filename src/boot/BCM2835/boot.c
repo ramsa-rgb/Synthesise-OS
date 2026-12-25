@@ -1,11 +1,18 @@
 #include "drivers/memory/mmu.h"
 #include "drivers/memory/memory.h"
+
 #include "drivers/io/gpio.h"
 #include "drivers/io/mmc.h"
 #include "drivers/io/dma.h"
+
 #include "drivers/uart/uart.h"
 #include "drivers/uart/pl011.h"
+
 #include "drivers/etc/string.h"
+
+#include "drivers/cpu/interrupt.h"
+
+unsigned int* bootglobal;
 
 void start() {
     // RAM의 쓰레기 값들을 0으로 초기화.
@@ -25,6 +32,18 @@ void start() {
     EnableMMU();
 }
 void main() {
+    unsigned int vbar = 0;
+    __asm__ __volatile__ (
+        "mrc p15, 0, %0, c12, c0, 0" 
+        : "=r" (vbar)  // 출력 피연산자: 범용 레지스터 값을 memory에 기록
+        :                // 입력 피연산자: 없음
+        :                // Clobber 리스트: 없음
+    );
+
+    bootglobal = kmalloc(4 * 7);
+
+    bootglobal[0] = vbar;
+    
     gpiomode(14, ALT0);
     gpiomode(15, ALT0);
 
@@ -63,52 +82,19 @@ void main() {
     Heap1[28] = '0';
     Heap1[29] = '\0';
 
-    char* Text0 = (char*)kmalloc(16);
-    char* Text1 = (char*)kmalloc(16);
-    char* Text2 = (char*)kmalloc(16);
-    char* Text3 = (char*)kmalloc(16);
-    char* Text4 = (char*)kmalloc(16);
-    string* str0 = createstring(Text0);
-    string* str1 = createstring(Text1);
-    string* str2 = createstring(Text2);
-    string* str3 = createstring(Text3);
-    string* str4 = createstring(Text4);
-
     uart_init();
-    unsigned int* List = mmc_init();
+    pl011int();
+
+    interrupt_init();
+
+    mmc_init();
 
     print_str(Heap1);
-    print_c('\r'); 
-    print_c('\n');
-    htos(str0, List[0]);
-    htos(str1, List[1]);
-    htos(str2, List[2]);
-    htos(str3, List[3]);
-    htos(str4, List[4]);
-
-    print_str(Text0);
-    print_c('\r'); 
-    print_c('\n');
-    print_str(Text1);
-    print_c('\r'); 
-    print_c('\n');
-    print_str(Text2);
-    print_c('\r'); 
-    print_c('\n');
-    print_str(Text3);
-    print_c('\r'); 
-    print_c('\n');
-    print_str(Text4);
-    print_c('\r'); 
-    print_c('\n');
 
     //char* config = (char*)mmc_read(List[4], 0);
     //print_str(config);
-    
-    //dma_enable(0);
-    //unsigned int* dmaresult = pl011dma();
 
-    dma_enable(0);
+    /*dma_enable(0);
     unsigned int* CB = dma_struct();
 
     unsigned int rTI = 0;
@@ -127,11 +113,7 @@ void main() {
 
     dma_setcb(0, (unsigned int)CB | 0xc0000000);
 
-    dma_setactive(0, 1); // DMA 성공 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-    print_str(Text0);
-    print_c('\r'); 
-    print_c('\n');
+    dma_setactive(0, 1); // DMA 성공 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!*/
 
     print_c('D');
     print_c('O');
@@ -144,7 +126,6 @@ void main() {
     gpiomode(17, OUTPUT);
 
     gpiomode(27, INPUT);
-    gpioenable(4);
     //gpioenable(17);
 
     for (int i = 0; i<49999; i++);
@@ -153,7 +134,32 @@ void main() {
         gpioenable(17);
     }
 
-    while (1) {
+    print_hex(mem32read(0x0e00B210));
+    print_hex(mem32read(0x0e00B214));
+    print_hex(mem32read(0x0e00B218));
+    print_hex(mem32read(0x0e00B218));
 
+    print_hex(mem32read(0x0e201000));
+    print_hex(mem32read(0x0e201004));
+    print_hex(mem32read(0x0e201008));
+    print_hex(mem32read(0x0e20100c));
+    print_hex(mem32read(0x0e201010));
+    print_hex(mem32read(0x0e201014));
+    print_hex(mem32read(0x0e201018));
+    print_hex(mem32read(0x0e20101c));
+    print_hex(mem32read(0x0e201020));
+    print_hex(mem32read(0x0e201024));
+    print_hex(mem32read(0x0e201028));
+    print_hex(mem32read(0x0e20102c));
+    print_hex(mem32read(0x0e201030));
+    print_hex(mem32read(0x0e201034));
+    print_hex(mem32read(0x0e201038));
+    print_hex(mem32read(0x0e20103c));
+
+    while (1) {
+        for (unsigned int i = 0; i < bootglobal[2]; i++) {
+            char* data = (char*)bootglobal[1];
+            print_c(data[i]);
+        }
     }
 }

@@ -1,68 +1,71 @@
-all : ARMv6 X86
+all : BCM2835 X86
 
 cl = C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.52.37025\bin\Hostx64\x86\cl.exe
 link = C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.52.37025\bin\Hostx64\x86\link.exe
 
-ARMv6_SRC = src/boot/ARMv6
-ARMv6_OBJ = obj/boot/ARMv6
+BCM2835_SRC = src/boot/BCM2835
+BCM2835_OBJ = obj/boot/BCM2835
 
 ifeq ($(OS), Windows_NT)
-ARMv6 : ARMv6_INIT ARMv6_BOOT
+BCM2835 : BCM2835_INIT BCM2835_BOOT
 	copy "sdcard\*.*" F:\ /Y
 else
-ARMv6 : ARMv6_INIT ARMv6_BOOT
+BCM2835 : BCM2835_INIT BCM2835_BOOT
 endif
 
 ifeq ("$(wildcard obj/boot)", "")
 ifeq ($(OS), Windows_NT)
-ARMv6_INIT : 
+BCM2835_INIT : 
 	-mkdir bin
 	-mkdir sdcard
 	-mkdir sdcard\overlays
 
 	-mkdir obj
 	-mkdir obj\boot
-	-mkdir obj\boot\ARMv6
+	-mkdir obj\boot\BCM2835
 
-	-mkdir obj\boot\ARMv6\drivers
-	-mkdir obj\boot\ARMv6\drivers\io
-	-mkdir obj\boot\ARMv6\drivers\memory
-	-mkdir obj\boot\ARMv6\drivers\uart
-	-mkdir obj\boot\ARMv6\drivers\etc
+	-mkdir obj\boot\BCM2835\drivers
+	-mkdir obj\boot\BCM2835\drivers\io
+	-mkdir obj\boot\BCM2835\drivers\memory
+	-mkdir obj\boot\BCM2835\drivers\uart
+	-mkdir obj\boot\BCM2835\drivers\etc
 else
-ARMv6_INIT :
+BCM2835_INIT :
 	-mkdir bin
 	-mkdir sdcard
 	-mkdir sdcard/overlays
 
 	-mkdir obj
 	-mkdir obj/boot
-	-mkdir obj/boot/ARMv6
+	-mkdir obj/boot/BCM2835
 
-	-mkdir obj/boot/ARMv6/drivers
-	-mkdir obj/boot/ARMv6/drivers/io
-	-mkdir obj/boot/ARMv6/drivers/memory
-	-mkdir obj/boot/ARMv6/drivers/uart
-	-mkdir obj/boot/ARMv6/drivers/etc
+	-mkdir obj/boot/BCM2835/drivers
+	-mkdir obj/boot/BCM2835/drivers/io
+	-mkdir obj/boot/BCM2835/drivers/memory
+	-mkdir obj/boot/BCM2835/drivers/uart
+	-mkdir obj/boot/BCM2835/drivers/etc
 endif
 else
-ARMv6_INIT : 
+BCM2835_INIT : 
 endif
 
-ARMv6_BOOT :
-	make -C src/boot/ARMv6/drivers/memory
-	make -C src/boot/ARMv6/drivers/io
-	make -C src/boot/ARMv6/drivers/uart
-	make -C src/boot/ARMv6/drivers/etc
-
-	arm-none-eabi-gcc -mlittle-endian -mcpu=arm1176jzf-s -mfpu=vfpv2 -mfloat-abi=hard -nostdlib --sysroot=src/boot/ARMv6 -T linker.ld \
-		$(ARMv6_SRC)/main.s $(ARMv6_SRC)/boot.c \
-		$(ARMv6_OBJ)/drivers/io/gpio.o $(ARMv6_OBJ)/drivers/io/mmc.o $(ARMv6_OBJ)/drivers/io/dma.o \
-		$(ARMv6_OBJ)/drivers/memory/memory.o $(ARMv6_OBJ)/drivers/memory/mmu.o \
-		$(ARMv6_OBJ)/drivers/uart/pl011.o $(ARMv6_OBJ)/drivers/uart/mini.o $(ARMv6_OBJ)/drivers/uart/uart.o \
-		$(ARMv6_OBJ)/drivers/etc/delay.o $(ARMv6_OBJ)/drivers/etc/math.o $(ARMv6_OBJ)/drivers/etc/string.o \
+BCM2835_BOOT :
+	make -C src/boot/BCM2835/drivers/memory
+	make -C src/boot/BCM2835/drivers/io
+	make -C src/boot/BCM2835/drivers/uart
+	make -C src/boot/BCM2835/drivers/etc
+	make -C src/boot/BCM2835/drivers/cpu
+	
+    # UARTMODE가 0이면 PL011으로 동작
+    # SDMMCMODE가 0이면 Arasan SDHCI으로 동작
+	arm-none-eabi-gcc -DUARTMODE=0 -DSDMMCMODE=0 -O0 -mlittle-endian -mcpu=arm1176jzf-s -mfpu=vfpv2 -mfloat-abi=hard -nostdlib --sysroot=src/boot/BCM2835 -T linker.ld \
+		$(BCM2835_SRC)/main.s $(BCM2835_SRC)/boot.c \
+		$(BCM2835_OBJ)/drivers/io/gpio.o $(BCM2835_OBJ)/drivers/io/mmc.o $(BCM2835_OBJ)/drivers/io/dma.o \
+		$(BCM2835_OBJ)/drivers/memory/memory.o $(BCM2835_OBJ)/drivers/memory/mmu.o \
+		$(BCM2835_OBJ)/drivers/uart/pl011.o $(BCM2835_OBJ)/drivers/uart/mini.o $(BCM2835_OBJ)/drivers/uart/uart.o \
+		$(BCM2835_OBJ)/drivers/etc/delay.o $(BCM2835_OBJ)/drivers/etc/math.o $(BCM2835_OBJ)/drivers/etc/string.o \
+		$(BCM2835_OBJ)/drivers/cpu/interrupt.o \
 		-o sdcard/SBOOT.img -lgcc
-
 
 X86 : X86_INIT X86_BOOT
 	xorriso -as mkisofs -o "bin/Synthesise OS.iso" -iso-level 4 -r -J -eltorito-alt-boot -b boot/bios/boot -no-emul-boot -boot-load-size 8 -boot-info-table -eltorito-alt-boot -e boot/uefi/ESP.img -no-emul-boot iso/
@@ -101,19 +104,19 @@ X86_BOOT:
 
 ifeq ($(OS), Windows_NT)
 clean:
-	del obj\boot\ARMv6\*.* /F /Q
-	del obj\boot\ARMv6\drivers\*.* /F /Q
-	del obj\boot\ARMv6\drivers\io\*.* /F /Q
-	del obj\boot\ARMv6\drivers\memory\*.* /F /Q
-	del obj\boot\ARMv6\drivers\uart\*.* /F /Q
-	del obj\boot\ARMv6\drivers\etc\*.* /F /Q
+	del obj\boot\BCM2835\*.* /F /Q
+	del obj\boot\BCM2835\drivers\*.* /F /Q
+	del obj\boot\BCM2835\drivers\io\*.* /F /Q
+	del obj\boot\BCM2835\drivers\memory\*.* /F /Q
+	del obj\boot\BCM2835\drivers\uart\*.* /F /Q
+	del obj\boot\BCM2835\drivers\etc\*.* /F /Q
 	del obj\boot\x86\uefi\*.* /F /Q
 else
 clean:
-	rm --force obj\boot\ARMv6\*.*
-	rm --force obj\boot\ARMv6\drivers\*.*
-	rm --force obj\boot\ARMv6\drivers\io\*.*
-	rm --force obj\boot\ARMv6\drivers\memory\*.*
-	rm --force obj\boot\ARMv6\drivers\uart\*.*
-	rm --force obj\boot\ARMv6\drivers\etc\*.*
+	rm --force obj\boot\BCM2835\*.*
+	rm --force obj\boot\BCM2835\drivers\*.*
+	rm --force obj\boot\BCM2835\drivers\io\*.*
+	rm --force obj\boot\BCM2835\drivers\memory\*.*
+	rm --force obj\boot\BCM2835\drivers\uart\*.*
+	rm --force obj\boot\BCM2835\drivers\etc\*.*
 endif
