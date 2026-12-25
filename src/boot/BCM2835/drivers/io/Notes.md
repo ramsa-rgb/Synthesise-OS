@@ -1,7 +1,7 @@
 # DMA
 
 Memory to Memory DMA 예시
-''c
+```
 dma_enable(0);
 unsigned int* CB = dma_struct();
 
@@ -22,4 +22,4 @@ CB[3] = rLength;
 dma_setcb(0, (unsigned int)CB | 0xc0000000);
 
 dma_setactive(0, 1); // DMA 성공 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-''
+```
