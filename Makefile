@@ -78,6 +78,8 @@ else
 X86_INIT :
 	-mkdir obj/boot/x86/uefi
 
+	-mkdir iso
+	-mkdir iso/boot
 	-mkdir iso/boot/uefi
 	-mkdir iso/boot/bios
 endif
