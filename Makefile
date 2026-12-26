@@ -19,21 +19,28 @@ BCM2835_INIT :
 	-mkdir bin
 	-mkdir sdcard\overlays
 
-	-mkdir obj\boot\BCM2835\drivers
 	-mkdir obj\boot\BCM2835\drivers\io
 	-mkdir obj\boot\BCM2835\drivers\memory
 	-mkdir obj\boot\BCM2835\drivers\uart
 	-mkdir obj\boot\BCM2835\drivers\etc
+	-mkdir obj\boot\BCM2835\drivers\cpu
 else
 BCM2835_INIT :
 	-mkdir bin
+
+	-mkdir sdcard
 	-mkdir sdcard/overlays
 
+
+	-mkdir obj
+	-mkdir obj/boot
+	-mkdir obj/boot/BCM2835
 	-mkdir obj/boot/BCM2835/drivers
 	-mkdir obj/boot/BCM2835/drivers/io
 	-mkdir obj/boot/BCM2835/drivers/memory
 	-mkdir obj/boot/BCM2835/drivers/uart
 	-mkdir obj/boot/BCM2835/drivers/etc
+	-mkdir obj/boot/BCM2835/drivers/cpu
 endif
 else
 BCM2835_INIT : 
