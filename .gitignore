@@ -4,3 +4,4 @@ sdcard/*
 *.efi
 *.img
 bin/*
+iso/*

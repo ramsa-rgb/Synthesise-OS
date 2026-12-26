@@ -17,12 +17,7 @@ ifeq ("$(wildcard obj/boot)", "")
 ifeq ($(OS), Windows_NT)
 BCM2835_INIT : 
 	-mkdir bin
-	-mkdir sdcard
 	-mkdir sdcard\overlays
-
-	-mkdir obj
-	-mkdir obj\boot
-	-mkdir obj\boot\BCM2835
 
 	-mkdir obj\boot\BCM2835\drivers
 	-mkdir obj\boot\BCM2835\drivers\io
@@ -32,12 +27,7 @@ BCM2835_INIT :
 else
 BCM2835_INIT :
 	-mkdir bin
-	-mkdir sdcard
 	-mkdir sdcard/overlays
-
-	-mkdir obj
-	-mkdir obj/boot
-	-mkdir obj/boot/BCM2835
 
 	-mkdir obj/boot/BCM2835/drivers
 	-mkdir obj/boot/BCM2835/drivers/io
@@ -68,17 +58,21 @@ BCM2835_BOOT :
 		-o sdcard/SBOOT.img -lgcc
 
 X86 : X86_INIT X86_BOOT
-	xorriso -as mkisofs -o "bin/Synthesise OS.iso" -iso-level 4 -r -J -eltorito-alt-boot -b boot/bios/boot -no-emul-boot -boot-load-size 8 -boot-info-table -eltorito-alt-boot -e boot/uefi/ESP.img -no-emul-boot iso/
+	xorriso -as mkisofs -o "bin/Synthesise OS.iso" -iso-level 4 -r -J -eltorito-alt-boot -b boot/bios/boot.img -no-emul-boot -boot-load-size 8 -boot-info-table -eltorito-alt-boot -e boot/uefi/ESP.img -no-emul-boot iso/
 
 ifeq ("$(wildcard obj/boot/x86)", "")
 ifeq ($(OS), Windows_NT)
 X86_INIT :
-	-mkdir obj\boot\x86
 	-mkdir obj\boot\x86\uefi
+
+	-mkdir iso\boot\uefi
+	-mkdir iso\boot\bios
 else
 X86_INIT :
-	-mkdir obj/boot/x86
 	-mkdir obj/boot/x86/uefi
+
+	-mkdir iso/boot/uefi
+	-mkdir iso/boot/bios
 endif
 else
 X86_INIT :
@@ -86,7 +80,7 @@ endif
 
 X86_BOOT:
     # BIOS
-	nasm -f bin src/boot/x86/bios/main.s -o iso/boot/bios/boot
+	nasm -f bin src/boot/x86/bios/main.s -o iso/boot/bios/boot.img
 
     # UEFI
 	$(cl) /Isrc/BOOT/UEFI /arch:IA32 /nologo /c /GS- /GR- /Oi- src/boot/x86/uefi/main.c /Foobj/boot/x86/uefi/main.obj
@@ -111,12 +105,16 @@ clean:
 	del obj\boot\BCM2835\drivers\uart\*.* /F /Q
 	del obj\boot\BCM2835\drivers\etc\*.* /F /Q
 	del obj\boot\x86\uefi\*.* /F /Q
+	del iso\boot\bios\boot /F /Q
+	del iso\boot\uefi\ESP.img /F /Q
 else
 clean:
-	rm --force obj\boot\BCM2835\*.*
-	rm --force obj\boot\BCM2835\drivers\*.*
-	rm --force obj\boot\BCM2835\drivers\io\*.*
-	rm --force obj\boot\BCM2835\drivers\memory\*.*
-	rm --force obj\boot\BCM2835\drivers\uart\*.*
-	rm --force obj\boot\BCM2835\drivers\etc\*.*
+	rm --force obj/boot/BCM2835/*.*
+	rm --force obj/boot/BCM2835/drivers/*.*
+	rm --force obj/boot/BCM2835/drivers/io/*.*
+	rm --force obj/boot/BCM2835/drivers/memory/*.*
+	rm --force obj/boot/BCM2835/drivers/uart/*.*
+	rm --force obj/boot/BCM2835/drivers/etc/*.*
+	rm --force iso/boot/bios/boot
+	rm --force iso/boot/uefi/ESP.img
 endif
