@@ -63,7 +63,7 @@ void EnableMMU() {
 
         "LDR r0, =0x55555555\n"
         "MCR p15, 0, r0, c3, c0, 0\n" // 도메인 권한 설정
-
+        
         "MRC p15, 0, r0, c1, c0, 0\n"
         "ORR r0, r0, #1\n"
         "MCR p15, 0, r0, c1, c0, 0\n" // MMU 활성화

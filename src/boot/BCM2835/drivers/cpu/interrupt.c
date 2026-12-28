@@ -4,6 +4,8 @@
 #include "../../boot.h"
 
 void irq_isr() {
+    gpioenable(17);
+    
     if (isinterrupt(57) == 1) {
         gpioenable(17);
         pl011isr();
@@ -44,7 +46,7 @@ int isinterrupt(char interrupt) {
         rPending = mem32read(INTBASE + PENDINGIRQ);
     }
 
-    if (((rPending > irq) & 1) == 1) {
+    if (((rPending >> irq) & 1) == 1) {
         return 1;
     } else {
         return 0;

@@ -62,7 +62,9 @@ BCM2835_BOOT :
 		$(BCM2835_OBJ)/drivers/uart/pl011.o $(BCM2835_OBJ)/drivers/uart/mini.o $(BCM2835_OBJ)/drivers/uart/uart.o \
 		$(BCM2835_OBJ)/drivers/etc/delay.o $(BCM2835_OBJ)/drivers/etc/math.o $(BCM2835_OBJ)/drivers/etc/string.o \
 		$(BCM2835_OBJ)/drivers/cpu/interrupt.o \
-		-o sdcard/SBOOT.img -lgcc
+		-o obj/boot/BCM2835/boot/SBOOT.img -lgcc
+
+	arm-none-eabi-objcopy -I elf32-littlearm -O binary obj/boot/BCM2835/boot/SBOOT.img sdcard/SBOOT.img
 
 X86 : X86_INIT X86_BOOT
 	xorriso -as mkisofs -o "bin/Synthesise OS.iso" -iso-level 4 -r -J -eltorito-alt-boot -b boot/bios/boot.img -no-emul-boot -boot-load-size 8 -boot-info-table -eltorito-alt-boot -e boot/uefi/ESP.img -no-emul-boot iso/

@@ -126,13 +126,12 @@ void main() {
     gpiomode(17, OUTPUT);
 
     gpiomode(27, INPUT);
-    //gpioenable(17);
 
-    for (int i = 0; i<49999; i++);
+    //for (int i = 0; i<49999; i++);
 
-    if (gpioread(27) == ENABLE) {
-        gpioenable(17);
-    }
+    //if (gpioread(27) == ENABLE) {
+    //    gpioenable(17);
+    //}
 
     print_hex(mem32read(0x0e00B210));
     print_hex(mem32read(0x0e00B214));
@@ -161,5 +160,12 @@ void main() {
             char* data = (char*)bootglobal[1];
             print_c(data[i]);
         }
+
+        // WFI
+        __asm__ __volatile__ (
+            "LDR r0, =0x0\n"
+            "MCR p15, 0, r0, c7, c10, 4\n" // DSB
+            "MCR p15, 0, r0, c7, c0, 4" // WFI
+        );
     }
 }

@@ -66,6 +66,12 @@ _start:
 
     LDR sp, =0x02800000
 
+    PUSH {r0-r1}
+    LDR r0, =0x0E200000
+    LDR r1, =0x00020000
+    STR r1, [r0, #0x1C]
+    POP {r0-r1}
+
     BL main
 
 loop:
@@ -96,15 +102,39 @@ base_reset_handler:
 
 // 4
 base_ui_handler:
+    PUSH {r0-r1}
+    LDR r0, =0x0E200000
+    LDR r1, =0x00020000
+    STR r1, [r0, #0x1C]
+    POP {r0-r1}
+
     MOVS PC, r14
 // 8
 base_svc_handler:
+    PUSH {r0-r1}
+    LDR r0, =0x0E200000
+    LDR r1, =0x00020000
+    STR r1, [r0, #0x1C]
+    POP {r0-r1}
+
     MOVS PC, r14
 // c
 base_pa_handler:
+    PUSH {r0-r1}
+    LDR r0, =0x0E200000
+    LDR r1, =0x00020000
+    STR r1, [r0, #0x1C]
+    POP {r0-r1}
+
     SUBS PC, r14, #4 
 // 10
 base_da_handler:
+    PUSH {r0-r1}
+    LDR r0, =0x0E200000
+    LDR r1, =0x00020000
+    STR r1, [r0, #0x1C]
+    POP {r0-r1}
+
     SUBS PC, r14, #8
 // 14는 예약됨.
 // 18
@@ -118,6 +148,12 @@ base_irq_handler:
     SUBS PC, r14, #4
 // 1c
 base_fiq_handler:
+    PUSH {r0-r1}
+    LDR r0, =0x0E200000
+    LDR r1, =0x00020000
+    STR r1, [r0, #0x1C]
+    POP {r0-r1}
+
     SUBS PC, r14, #4
 
 .section .data
