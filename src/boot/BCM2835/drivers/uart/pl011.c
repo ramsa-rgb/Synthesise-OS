@@ -67,7 +67,22 @@ void pl011isr() {
     } else if (((rMIS >> 5) & 1) == 1) {
         // RX Timeout
         // FIFO에 있는데 처리가 안됬을 때,
-        
+        unsigned int size = 0;
+        unsigned char* RX = (unsigned char*)bootglobal[1];
+
+        while (1) {
+            unsigned int rFR = mem32read(PL011_BASE + FR);
+            if (((rFR >> 4) & 1) == 1) {
+                // 비어있으면 탈출.
+                break;
+            }
+
+            char data = (char)mem32read(PL011_BASE + DR);
+            RX[size] = data;
+
+            size++;
+        }
+        bootglobal[2] = size;
 
         mem32write(PL011_BASE + ICR, (1 << 6));
     }

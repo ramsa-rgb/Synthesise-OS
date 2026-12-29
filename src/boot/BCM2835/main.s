@@ -17,8 +17,9 @@ _start:
 
     // 인터럽트 기본 모드로 (High-Vector X)
     MRC p15, 0, r0, c1, c0, 0
-    BIC r0, r0, #(1 << 13)
-    BIC r0, r0, #(1 << 24)
+    BIC r0, r0, #(1 << 13) // V 비트를 비활성화, VBAR 사용 활성화.
+    BIC r0, r0, #(1 << 24) // VE 비트를 비활성화, VIC 사용 중지
+    ORR r0, r0, #(1 << 23) // XP 비트를 활성화, 확장 페이지 테이블 사용.
 
     MCR p15, 0, r0, c1, c0, 0
 
@@ -48,9 +49,8 @@ _start:
 
     // 스택 설정
     LDR sp, =0x02800000 // 커널 스택은 8KB로
-    
-    LDR r0, =0x0FFFC000 // 커널 영역
-    LDR r1, =0x1FFFC000 // 유저 영역
+    LDR r0, =0x03FF8000 // 커널 영역
+    LDR r1, =0x03FFc000 // 유저 영역
 
     MCR p15, 0, r0, c2, c0, 0 // TRBR0에 커널 영역 등록
     MCR p15, 0, r1, c2, c0, 1 // TRBR1에 유저 영역 등록
@@ -61,6 +61,22 @@ _start:
     ORR r0, r0, #0b011 // 2의 32-3 제곱인 512MB만 먹고 나머지는 유저 영역 주기.
     
     MCR p15, 0, r0, c2, c0, 2 // r0을 TTBCR에
+
+    // 쓰레기 값 치우기
+    // 0x1c000000은 512MB에서 BCM2835 GPU 예약된 메모리 주소를 정의한 값(64)을 뺀것.
+    LDR r2, =0x1c000000
+    LDR r0, =0x00010000
+    LDR r3, =0
+    LDR r4, =0
+    LDR r5, =0
+    LDR r6, =0
+
+    clearmem_loop:
+        STMIA r0!, {r3-r6}
+
+        CMP r0, r2
+
+        BLO clearmem_loop
 
     BL start
 

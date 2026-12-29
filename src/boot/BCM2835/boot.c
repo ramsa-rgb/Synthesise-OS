@@ -16,9 +16,10 @@ unsigned int* bootglobal;
 
 void start() {
     // RAM의 쓰레기 값들을 0으로 초기화.
-    for (int i=0; i<0xB80000; i++) {
-        ((volatile unsigned long long*)0x02800000)[i] = 0;
-    }
+    // main.s으로 이동
+    /*for (int i=0; i<0x3800000; i++) {
+        ((volatile unsigned long long*)0x00010000)[i] = 0;
+    }*/
 
     // I/O 메모리는 32MB
     // 커널 영역은 8MB 크기

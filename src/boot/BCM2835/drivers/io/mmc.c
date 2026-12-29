@@ -330,7 +330,7 @@ void mmc_init() {
 
     print_hex(sCMD13);
 
-    unsigned int* rDATAs = kmalloc(4 * 64);
+    unsigned int* rDATAs = kmalloc(4 * 16);
 
     while (1) {
         // CMD6, SWITCH_FUNC / High Speed를 지원하는지 확인.
@@ -338,19 +338,12 @@ void mmc_init() {
         mem32write(MMC_BASE + BLKSIZECNT, 64 | (1 << 16));
         mem32write(MMC_BASE + CMDTM, (6 << 24) | (0b10 << 16) | (1 << 19) | (1 << 20) | (1 << 21) | (1 << 4)); // DMA 설정 전이므로 DATA 레지스터로
 
-        while (1) {
-            unsigned int rint = mem32read(MMC_BASE + INTERRUPT);
-
-            if ((rint & 1) == 1) {
-                break;
-            } else if ((rint & 0b10) == 2) {
-                break;
-            }
-        }
+        // CMD_DONE, DATA_DONE 모두 1이 될 때 까지 기다리기.
+        while ((mem32read(MMC_BASE + INTERRUPT) & 1) == 0 && ((mem32read(MMC_BASE + INTERRUPT) >> 5) & 1) == 0) {}
 
         mem32write(MMC_BASE + INTERRUPT, 0xFFFFFFFF);
 
-        for (int i = 0; i < 64; i++) {
+        for (int i = 0; i < 16; i++) {
             rDATAs[i] = mem32read(MMC_BASE + DATA);
 
             Delay(150);
@@ -363,6 +356,8 @@ void mmc_init() {
         if (rDATAs[0] != 0) {
             break;
         }
+
+        Delay(1000);
     }
 
     print_c('C');
@@ -372,8 +367,9 @@ void mmc_init() {
     print_c('\r');
     print_c('\n');
 
-    print_hex(rDATAs[0]);
-    print_hex(rDATAs[63]);
+    for (int i = 0; i < 16; i++) {
+        print_hex(rDATAs[i]);
+    }
 }
 
 unsigned int* mmc_read(unsigned int RCA, unsigned int Sector) {
