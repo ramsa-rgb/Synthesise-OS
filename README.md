@@ -9,6 +9,7 @@ qemu-system-arm -M raspi0 -m 512M -cpu arm1176 -device loader,addr=0x8000,file=s
 ```
 
 Memory Map - BCM2835
+```
 0x0000~0x8000 Reserved.
 0x8000~0x48000 Bootloader - 4KiB
 -- Free --
@@ -21,3 +22,4 @@ Memory Map - BCM2835
 0x026fc000~0x02700000 - UND32 Stack - 16KiB
 0x02700000~0x02800000 - Kernel Stack - 1MiB
 0x02800000~0x10000000 - Heap - 216MiB
+```
