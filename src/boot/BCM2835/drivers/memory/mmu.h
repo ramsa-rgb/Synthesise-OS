@@ -1,8 +1,8 @@
 #ifndef MMU_H
 #define MMU_H
 
-#define KERNEL_TABLE 0x03FF8000
-#define USER_TABLE 0x03FFC000
+#define KERNEL_TABLE 0x026E4000
+#define USER_TABLE 0x026E8000
 
 #define MMU_NON_SECURE (1 << 19) // Secure 영역
 #define MMU_XN (1 << 4) // 실행 방지

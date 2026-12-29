@@ -26,31 +26,31 @@ _start:
     // Reset 헨들러
     // UND 부터
     CPS #0x1b
-    LDR sp, =0x027FE000
+    LDR sp, =0x027FC000
 
     // SVC
     CPS #0x13
-    LDR sp, =0x027FC000
+    LDR sp, =0x027F8000
 
     // ABT
     CPS #0x17
-    LDR sp, =0x027FA000
+    LDR sp, =0x027F4000
 
     // IRQ
     CPS #0x12
-    LDR sp, =0x027F8000
+    LDR sp, =0x027F0000
 
     CPS #0x11
     // FIQ
-    LDR sp, =0x027F6000
+    LDR sp, =0x027Ec000
 
     // 복귀
     CPS #0x1F
 
     // 스택 설정
-    LDR sp, =0x02800000 // 커널 스택은 8KB로
-    LDR r0, =0x03FF8000 // 커널 영역
-    LDR r1, =0x03FFc000 // 유저 영역
+    LDR sp, =0x02800000 // 커널 스택은 1MB로
+    LDR r0, =0x026E4000 // 커널 영역
+    LDR r1, =0x026E8000 // 유저 영역
 
     MCR p15, 0, r0, c2, c0, 0 // TRBR0에 커널 영역 등록
     MCR p15, 0, r1, c2, c0, 1 // TRBR1에 유저 영역 등록

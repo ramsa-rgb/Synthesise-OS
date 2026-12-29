@@ -112,6 +112,6 @@ unsigned short GetHeapSize(unsigned int* Heap) {
 // size는 4바이트 경계 지켜야 함.
 void kmemcpy(unsigned int dest, unsigned int src, unsigned int size) {
     for (int i = 0; i < (size / 4); i++) {
-        mem32write(dest+i*4, mem32read(src)+i*4);
+        mem32write(dest + (i * 4), mem32read(src + (i * 4)));
     }
 }

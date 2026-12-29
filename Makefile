@@ -1,17 +1,10 @@
-all : BCM2835 X86
-
 cl = C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.52.37025\bin\Hostx64\x86\cl.exe
 link = C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.52.37025\bin\Hostx64\x86\link.exe
 
 BCM2835_SRC = src/boot/BCM2835
 BCM2835_OBJ = obj/boot/BCM2835
 
-ifeq ($(OS), Windows_NT)
 BCM2835 : BCM2835_INIT BCM2835_BOOT
-	copy "sdcard\*.*" F:\ /Y
-else
-BCM2835 : BCM2835_INIT BCM2835_BOOT
-endif
 
 ifeq ("$(wildcard obj/boot)", "")
 ifeq ($(OS), Windows_NT)
@@ -19,6 +12,7 @@ BCM2835_INIT :
 	-mkdir bin
 	-mkdir sdcard\overlays
 
+	-mkdir obj\boot\BCM2835\boot
 	-mkdir obj\boot\BCM2835\drivers\io
 	-mkdir obj\boot\BCM2835\drivers\memory
 	-mkdir obj\boot\BCM2835\drivers\uart
@@ -35,6 +29,7 @@ BCM2835_INIT :
 	-mkdir obj
 	-mkdir obj/boot
 	-mkdir obj/boot/BCM2835
+	-mkdir obj/boot/BCM2835/boot
 	-mkdir obj/boot/BCM2835/drivers
 	-mkdir obj/boot/BCM2835/drivers/io
 	-mkdir obj/boot/BCM2835/drivers/memory
