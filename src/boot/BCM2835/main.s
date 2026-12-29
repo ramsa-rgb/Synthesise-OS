@@ -7,6 +7,29 @@
 
 .section .text
 _start:
+    // 쓰레기 값 치우기
+    // 0x1c000000은 512MB에서 BCM2835 GPU 예약된 메모리 주소를 정의한 값(64)을 뺀것.
+    LDR r2, =0x1c000000
+    LDR r0, =0x00010000
+    LDR r3, =0
+    LDR r4, =0
+    LDR r5, =0
+    LDR r6, =0
+
+    clearmem_loop:
+        STMIA r0!, {r3-r6}
+
+        CMP r0, r2
+
+        BLO clearmem_loop
+
+    
+    MRS r0, CPSR
+    mov r1, r0
+
+    ldr r0, =0x026e0000
+    str r1, [r0]
+
     // 인터럽트 설정
     // 인터럽트 비활성화
     cpsid if
@@ -62,31 +85,9 @@ _start:
     
     MCR p15, 0, r0, c2, c0, 2 // r0을 TTBCR에
 
-    // 쓰레기 값 치우기
-    // 0x1c000000은 512MB에서 BCM2835 GPU 예약된 메모리 주소를 정의한 값(64)을 뺀것.
-    LDR r2, =0x1c000000
-    LDR r0, =0x00010000
-    LDR r3, =0
-    LDR r4, =0
-    LDR r5, =0
-    LDR r6, =0
-
-    clearmem_loop:
-        STMIA r0!, {r3-r6}
-
-        CMP r0, r2
-
-        BLO clearmem_loop
-
     BL start
 
     LDR sp, =0x02800000
-
-    PUSH {r0-r1}
-    LDR r0, =0x0E200000
-    LDR r1, =0x00020000
-    STR r1, [r0, #0x1C]
-    POP {r0-r1}
 
     BL main
 
@@ -157,6 +158,12 @@ base_da_handler:
 base_irq_handler:
     // C언어 함수를 사용하므로, C언어 함수에서 사용하는 레지스터 r0-r3, r12
     PUSH {r0-r3, r12, lr}
+
+    PUSH {r0-r1}
+    LDR r0, =0x0E200000
+    LDR r1, =0x00020000
+    STR r1, [r0, #0x1C]
+    POP {r0-r1}
 
     bl irq_isr
 

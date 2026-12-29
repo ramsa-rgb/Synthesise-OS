@@ -156,6 +156,8 @@ void main() {
     print_hex(mem32read(0x0e201038));
     print_hex(mem32read(0x0e20103c));
 
+    print_hex(mem32read(0x026e0000));
+
     while (1) {
         for (unsigned int i = 0; i < bootglobal[2]; i++) {
             char* data = (char*)bootglobal[1];
