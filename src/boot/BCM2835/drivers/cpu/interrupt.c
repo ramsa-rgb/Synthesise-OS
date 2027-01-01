@@ -11,7 +11,7 @@ void irq_isr() {
         pl011isr();
     }
     if (isinterrupt(65) == 1) {
-        //gpioenable(22);
+        gpioenable(22);
         mailboxisr();
     }
 }

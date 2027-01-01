@@ -39,7 +39,7 @@ void mailboxisr() {
         // 읽을 공간이 있다면 -> RX 인터럽트
 
         unsigned int rMAIL0_READ = mem32read(MAILBOX_BASE + MAIL0_READ);
-        if (rMAIL0_READ == BUFFER | 0xC0000000 | CommandBuffer[7]) {
+        if (rMAIL0_READ == (BUFFER | CommandBuffer[7])) {
             bootglobal[6] = CommandBuffer[3];
             kmemcpy((unsigned int)bootglobal[5], (unsigned int)&CommandBuffer[5], CommandBuffer[3]);
         }
@@ -70,5 +70,5 @@ void get_board_revision() {
         "ldr r0, =0\n"
         "mcr p15, 0, r0, c7, c10, 4"
     );
-    mem32write(MAILBOX_BASE + MAIL1_WRITE, BUFFER | 0x8 | 0x40000000);
+    mem32write(MAILBOX_BASE + MAIL1_WRITE, BUFFER | 0x8);
 }

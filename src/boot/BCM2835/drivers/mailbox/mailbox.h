@@ -3,7 +3,7 @@
 
 #include "../memory/memory.h"
 
-#define BUFFER 0x00004000
+#define BUFFER 0x026E3000
 
 #define MAILBOX_BASE 0x7E00B880 - MEMOFFSET
 
