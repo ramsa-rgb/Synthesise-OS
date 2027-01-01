@@ -5,7 +5,7 @@
 // String는 항상 kmalloc된 상태 이어야 합니다.
 string* createstring(char* String) {
     unsigned short Size = GetHeapSize((unsigned int*)String);
-    string* mstring = (string*)kmalloc(8);
+    string* mstring = (string*)kmalloc(8); // str의 정보
     mstring->Length = Size;
     mstring->Pointer = String;
 

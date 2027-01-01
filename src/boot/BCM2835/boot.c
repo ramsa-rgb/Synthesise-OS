@@ -128,6 +128,27 @@ void main() {
     gpiomode(27, OUTPUT);
     gpiomode(22, OUTPUT);
 
+    char* str0 = (char*)kmalloc(16);
+    str0[0] = 'H';
+    str0[1] = 'e';
+    str0[2] = 'l';
+    str0[3] = 'l';
+    str0[4] = 'o';
+    str0[5] = ',';
+    str0[6] = ' ';
+    str0[7] = 'W';
+    str0[8] = 'o';
+    str0[9] = 'r';
+    str0[10] = 'l';
+    str0[11] = 'd';
+    str0[12] = '!';
+    str0[13] = '\0';
+
+    pl011intprint(str0);
+
+    print_hex(bootglobal[3]);
+    print_hex(bootglobal[4]);
+
     //for (int i = 0; i<49999; i++);
 
     //if (gpioread(27) == ENABLE) {

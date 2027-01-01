@@ -1,9 +1,9 @@
 #include "uart.h"
 
+#include "../etc/string.h"
+
 #include "mini.h"
 #include "pl011.h"
-
-#include "../etc/string.h"
 
 // 1이면 Mini, 0이면 PL011.
 // #define UARTMODE 0

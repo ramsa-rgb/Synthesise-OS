@@ -37,6 +37,18 @@ void pl011int() {
     bootglobal[4] = 0; // TX 크기
 }
 
+void pl011intprint(char* str) {
+    // 데이터 준비
+    
+    bootglobal[4] = GetHeapSize((unsigned int*)str);
+    kmemcpy(bootglobal[3], (unsigned int)str, bootglobal[4]);
+
+    unsigned int rIMSC = mem32read(PL011_BASE + IMSC);
+    rIMSC |= (1 << 5);
+
+    mem32write(PL011_BASE + IMSC, rIMSC);
+}
+
 void pl011isr() {
     unsigned int rMIS = mem32read(PL011_BASE + MIS);
 
@@ -66,9 +78,18 @@ void pl011isr() {
         mem32write(PL011_BASE + ICR, (1 << 4));
     } else if (((rMIS >> 5) & 1) == 1) {
         // TX
-        
+        unsigned int size = bootglobal[4];
+        unsigned char* TX = (unsigned char*)bootglobal[3];
 
+        for (int i=0; i < size; i++) {
+            pl011write(TX[i]);
+        }
+        
+        unsigned int rIMSC = mem32read(PL011_BASE + IMSC);
+        rIMSC &= ~(1 << 5);
+        
         mem32write(PL011_BASE + ICR, (1 << 5));
+        mem32write(PL011_BASE + IMSC, rIMSC);
     } else if (((rMIS >> 5) & 1) == 1) {
 
         gpioenable(22); // 초록

@@ -40,4 +40,6 @@ void pl011isr();
 void pl011write(char c);
 char pl011read();
 
+void pl011intprint(char* c);
+
 #endif
