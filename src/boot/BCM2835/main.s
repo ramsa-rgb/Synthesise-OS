@@ -23,10 +23,7 @@ _start:
 
         BLO clearmem_loop
 
-    
-    MRS r0, CPSR
-    mov r1, r0
-
+    mov r1, pc
     ldr r0, =0x026e0000
     str r1, [r0]
 
@@ -119,38 +116,38 @@ base_reset_handler:
 
 // 4
 base_ui_handler:
-    PUSH {r0-r1}
-    LDR r0, =0x0E200000
-    LDR r1, =0x00020000
-    STR r1, [r0, #0x1C]
-    POP {r0-r1}
+    //PUSH {r0-r1}
+    //LDR r0, =0x0E200000
+    //LDR r1, =0x00020000
+    //STR r1, [r0, #0x1C]
+    //POP {r0-r1}
 
     MOVS PC, r14
 // 8
 base_svc_handler:
-    PUSH {r0-r1}
-    LDR r0, =0x0E200000
-    LDR r1, =0x00020000
-    STR r1, [r0, #0x1C]
-    POP {r0-r1}
+    //PUSH {r0-r1}
+    //LDR r0, =0x0E200000
+    //LDR r1, =0x00020000
+    //STR r1, [r0, #0x1C]
+    //POP {r0-r1}
 
     MOVS PC, r14
 // c
 base_pa_handler:
-    PUSH {r0-r1}
-    LDR r0, =0x0E200000
-    LDR r1, =0x00020000
-    STR r1, [r0, #0x1C]
-    POP {r0-r1}
+    //PUSH {r0-r1}
+    //LDR r0, =0x0E200000
+    //LDR r1, =0x00020000
+    //STR r1, [r0, #0x1C]
+    //POP {r0-r1}
 
-    SUBS PC, r14, #4 
+    //SUBS PC, r14, #4 
 // 10
 base_da_handler:
-    PUSH {r0-r1}
-    LDR r0, =0x0E200000
-    LDR r1, =0x00020000
-    STR r1, [r0, #0x1C]
-    POP {r0-r1}
+    //PUSH {r0-r1}
+    //LDR r0, =0x0E200000
+    //LDR r1, =0x00020000
+    //STR r1, [r0, #0x1C]
+    //POP {r0-r1}
 
     SUBS PC, r14, #8
 // 14는 예약됨.
@@ -159,11 +156,11 @@ base_irq_handler:
     // C언어 함수를 사용하므로, C언어 함수에서 사용하는 레지스터 r0-r3, r12
     PUSH {r0-r3, r12, lr}
 
-    PUSH {r0-r1}
-    LDR r0, =0x0E200000
-    LDR r1, =0x00020000
-    STR r1, [r0, #0x1C]
-    POP {r0-r1}
+    //PUSH {r0-r1}
+    //LDR r0, =0x0E200000
+    //LDR r1, =0x00020000
+    //STR r1, [r0, #0x1C]
+    //POP {r0-r1}
 
     bl irq_isr
 
@@ -171,13 +168,13 @@ base_irq_handler:
     SUBS PC, r14, #4
 // 1c
 base_fiq_handler:
-    PUSH {r0-r1}
-    LDR r0, =0x0E200000
-    LDR r1, =0x00020000
-    STR r1, [r0, #0x1C]
-    POP {r0-r1}
+    //PUSH {r0-r1}
+    //LDR r0, =0x0E200000
+    //LDR r1, =0x00020000
+    //STR r1, [r0, #0x1C]
+    //POP {r0-r1}
 
     SUBS PC, r14, #4
 
 .section .data
-.word 
+.balign 4

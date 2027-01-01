@@ -125,8 +125,8 @@ void main() {
 
     gpiomode(4, OUTPUT);
     gpiomode(17, OUTPUT);
-
-    gpiomode(27, INPUT);
+    gpiomode(27, OUTPUT);
+    gpiomode(22, OUTPUT);
 
     //for (int i = 0; i<49999; i++);
 
@@ -134,35 +134,106 @@ void main() {
     //    gpioenable(17);
     //}
 
-    print_hex(mem32read(0x0e00B210));
-    print_hex(mem32read(0x0e00B214));
-    print_hex(mem32read(0x0e00B218));
-    print_hex(mem32read(0x0e00B218));
-
-    print_hex(mem32read(0x0e201000));
-    print_hex(mem32read(0x0e201004));
-    print_hex(mem32read(0x0e201008));
-    print_hex(mem32read(0x0e20100c));
-    print_hex(mem32read(0x0e201010));
-    print_hex(mem32read(0x0e201014));
-    print_hex(mem32read(0x0e201018));
-    print_hex(mem32read(0x0e20101c));
-    print_hex(mem32read(0x0e201020));
-    print_hex(mem32read(0x0e201024));
-    print_hex(mem32read(0x0e201028));
-    print_hex(mem32read(0x0e20102c));
-    print_hex(mem32read(0x0e201030));
-    print_hex(mem32read(0x0e201034));
-    print_hex(mem32read(0x0e201038));
-    print_hex(mem32read(0x0e20103c));
-
+    // CPSR
+    __asm__ __volatile__ (
+        "mrs r1, cpsr\n"
+        "ldr r0, =0x026e0000\n"
+        "str r1, [r0]\n"
+    );
     print_hex(mem32read(0x026e0000));
+
+    // SCTLR
+    __asm__ __volatile__ (
+        "mrc p15, 0, r1, c1, c0, 0\n"
+        "ldr r0, =0x026e0004\n"
+        "str r1, [r0]\n"
+    );
+    print_hex(mem32read(0x026e0004));
+
+    // ACTLR
+    __asm__ __volatile__ (
+        "mrc p15, 0, r1, c1, c0, 1\n"
+        "ldr r0, =0x026e0008\n"
+        "str r1, [r0]\n"
+    );
+    print_hex(mem32read(0x026e0008));
+
+    // TTBR0
+    __asm__ __volatile__ (
+        "mrc p15, 0, r1, c2, c0, 0\n"
+        "ldr r0, =0x026e000c\n"
+        "str r1, [r0]\n"
+    );
+    print_hex(mem32read(0x026e000c));
+
+    // TTBR1
+    __asm__ __volatile__ (
+        "mrc p15, 0, r1, c2, c0, 1\n"
+        "ldr r0, =0x026e0010\n"
+        "str r1, [r0]\n"
+    );
+    print_hex(mem32read(0x026e0010));
+
+    // TTBCR
+    __asm__ __volatile__ (
+        "mrc p15, 0, r1, c2, c0, 2\n"
+        "ldr r0, =0x026e0014\n"
+        "str r1, [r0]\n"
+    );
+    print_hex(mem32read(0x026e0014));
+
+    // DACR
+    __asm__ __volatile__ (
+        "mrc p15, 0, r1, c3, c0, 0\n"
+        "ldr r0, =0x026e0018\n"
+        "str r1, [r0]\n"
+    );
+    print_hex(mem32read(0x026e0018));
+
+    // VBAR
+    __asm__ __volatile__ (
+        "mrc p15, 0, r1, c12, c0, 0\n"
+        "ldr r0, =0x026e001c\n"
+        "str r1, [r0]\n"
+    );
+    print_hex(mem32read(0x026e001c));
+
+    print_hex(mem32read(0x0e00B200)); // IRQ Basic Pending
+    print_hex(mem32read(0x0e00B204)); // IRQ Pending 1
+    print_hex(mem32read(0x0e00B208)); // IRQ Pending 2
+    print_hex(mem32read(0x0e00B20C)); // FIQ Control
+
+    print_hex(mem32read(0x0e00B210)); // Enable IRQ 1
+    print_hex(mem32read(0x0e00B214)); // Enable IRQ 2
+    print_hex(mem32read(0x0e00B218)); // Enable Basic IRQ
+
+    print_hex(mem32read(0x0e201018)); // FR
+    print_hex(mem32read(0x0e201034)); // IFLS
+    print_hex(mem32read(0x0e201038)); // IMSC
+    print_hex(mem32read(0x0e20103C)); // RIS
+    print_hex(mem32read(0x0e201040)); // MIS
+
+    print_hex(mem32read(0x000080C8));
+    print_hex(mem32read(0x000080CC));
+    print_hex(mem32read(0x000080D0));
+    print_hex(mem32read(0x000080D4));
+    print_hex(mem32read(0x000080D8));
+    print_hex(mem32read(0x000080DC));
+    print_hex(mem32read(0x000080E0));
+    print_hex(mem32read(0x000080E4));
+
+    print_c('E');
+    print_c('N');
+    print_c('D');
+    print_c('\r');
+    print_c('\n');
 
     while (1) {
         for (unsigned int i = 0; i < bootglobal[2]; i++) {
             char* data = (char*)bootglobal[1];
             print_c(data[i]);
         }
+        
 
         // WFI
         __asm__ __volatile__ (

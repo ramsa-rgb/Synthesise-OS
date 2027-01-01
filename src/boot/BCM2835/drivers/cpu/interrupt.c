@@ -4,10 +4,9 @@
 #include "../../boot.h"
 
 void irq_isr() {
-    gpioenable(17);
+    //gpioenable(17);
     
     if (isinterrupt(57) == 1) {
-        gpioenable(17);
         pl011isr();
     }
 }

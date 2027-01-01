@@ -4,6 +4,7 @@
 #include "../io/dma.h"
 #include "../cpu/interrupt.h"
 #include "../../boot.h"
+#include "../io/gpio.h"
 
 void pl011init() {
     mem32write(PL011_BASE + CR, 0);
@@ -17,7 +18,7 @@ void pl011init() {
 
     Delay(500);
 
-    mem32write(PL011_BASE + LCRH, 1 << 4 | 3 << 5); // 8bit, FIFO Enable
+    mem32write(PL011_BASE + LCRH, 0 << 4 | 3 << 5); // 8bit, FIFO Disable
 }
 
 void pl011int() {
@@ -39,8 +40,12 @@ void pl011int() {
 void pl011isr() {
     unsigned int rMIS = mem32read(PL011_BASE + MIS);
 
+    gpioenable(17); // 파랑
+
     if (((rMIS >> 4) & 1) == 1) {
         // RX
+
+        gpioenable(27); // 빨강
         unsigned int size = 0;
         unsigned char* RX = (unsigned char*)bootglobal[1];
 
@@ -65,6 +70,8 @@ void pl011isr() {
 
         mem32write(PL011_BASE + ICR, (1 << 5));
     } else if (((rMIS >> 5) & 1) == 1) {
+
+        gpioenable(22); // 초록
         // RX Timeout
         // FIFO에 있는데 처리가 안됬을 때,
         unsigned int size = 0;
