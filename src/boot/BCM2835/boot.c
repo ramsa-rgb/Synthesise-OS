@@ -134,7 +134,7 @@ void main() {
     //    gpioenable(17);
     //}
 
-    // CPSR
+    /*// CPSR
     __asm__ __volatile__ (
         "mrs r1, cpsr\n"
         "ldr r0, =0x026e0000\n"
@@ -226,7 +226,7 @@ void main() {
     print_c('N');
     print_c('D');
     print_c('\r');
-    print_c('\n');
+    print_c('\n');*/
 
     while (1) {
         for (unsigned int i = 0; i < bootglobal[2]; i++) {
