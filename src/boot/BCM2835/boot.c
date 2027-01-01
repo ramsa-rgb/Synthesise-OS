@@ -9,8 +9,11 @@
 #include "drivers/uart/pl011.h"
 
 #include "drivers/etc/string.h"
+#include "drivers/etc/delay.h"
 
 #include "drivers/cpu/interrupt.h"
+
+#include "drivers/mailbox/mailbox.h"
 
 unsigned int* bootglobal;
 
@@ -41,7 +44,7 @@ void main() {
         :                // Clobber 리스트: 없음
     );
 
-    bootglobal = kmalloc(4 * 7);
+    bootglobal = kmalloc(4 * 16);
 
     bootglobal[0] = vbar;
     
@@ -86,11 +89,18 @@ void main() {
     uart_init();
     pl011int();
 
-    interrupt_init();
-
     mmc_init();
 
+    Delay(1000000);
+
+    mailboxinit();
+    mailboxint();
+
+    interrupt_init();
+
     print_str(Heap1);
+
+    get_board_revision();
 
     //char* config = (char*)mmc_read(List[4], 0);
     //print_str(config);
@@ -145,9 +155,6 @@ void main() {
     str0[13] = '\0';
 
     pl011intprint(str0);
-
-    print_hex(bootglobal[3]);
-    print_hex(bootglobal[4]);
 
     //for (int i = 0; i<49999; i++);
 
@@ -253,6 +260,11 @@ void main() {
         for (unsigned int i = 0; i < bootglobal[2]; i++) {
             char* data = (char*)bootglobal[1];
             print_c(data[i]);
+        }
+
+        for (unsigned int i = 0; i < bootglobal[6]; i++) {
+            print_hex(mem32read(bootglobal[5]));
+            bootglobal[6] = 0;
         }
         
 

@@ -10,6 +10,10 @@ void miniinit() {
     mem32write(AUX_MU_CNTL_REG, 3);
 }
 
+void miniint() {
+    
+}
+
 void miniwrite(char c) {
     while (((mem32read(AUX_MU_LSR_REG) >> 6) & 1) == 0);
     mem32write(AUX_MU_IO_REG, c);

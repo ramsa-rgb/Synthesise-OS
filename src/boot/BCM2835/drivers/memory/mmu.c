@@ -8,7 +8,7 @@ void CreateKernelPage(unsigned int VirtualAddress, unsigned int RealAddress, uns
     
     /* KernelPageCount이 누적된 페이지 수, (VirtualAddress / 0x100000)가 페이지의 순서인데, 그것을 더해서 누적된 페이지 수 위에 페이지 순서가 오게 하고, 엔트리는 4바이트 이므로 더한것을 곱해 기준점을 만드는 것. */
 
-    DefaultPage |= MMU_AP_KERNEL | MMU_CACHE_NORMAL | 2;
+    DefaultPage |= MMU_AP_KERNEL | MMU_CACHE_NONCACHE | 2;
 
     for (int i = 0; i < Size; i++) {
         unsigned int Page = DefaultPage;

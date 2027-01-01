@@ -1,6 +1,7 @@
 #include "interrupt.h"
 #include "../io/gpio.h"
 #include "../uart/pl011.h"
+#include "../mailbox/mailbox.h"
 #include "../../boot.h"
 
 void irq_isr() {
@@ -8,6 +9,10 @@ void irq_isr() {
     
     if (isinterrupt(57) == 1) {
         pl011isr();
+    }
+    if (isinterrupt(65) == 1) {
+        //gpioenable(22);
+        mailboxisr();
     }
 }
 
@@ -20,7 +25,10 @@ void setinterrupt(char interrupt, char enable) {
     short offset = 0;
     char irq = interrupt;
 
-    if (interrupt > 31) {
+    if (interrupt > 63) {
+        offset += 0x8; // Basic IRQs
+        irq -= 64;
+    } else if (interrupt > 31) {
         offset += 0x4; // IRQs 2
         irq -= 32;
     } else {
@@ -28,17 +36,27 @@ void setinterrupt(char interrupt, char enable) {
     }
 
     // uart_int는 IRQ 57.
-    unsigned int IRQ = mem32read(INTBASE + ENABLEIRQ + offset);
-    IRQ = IRQ | (1 << irq);
+    if (enable == 1) {
+        unsigned int IRQ = mem32read(INTBASE + ENABLEIRQ + offset);
+        IRQ = IRQ | (1 << irq);
 
-    mem32write(INTBASE + ENABLEIRQ + offset, IRQ);
+        mem32write(INTBASE + ENABLEIRQ + offset, IRQ);
+    } else if (enable == 0) {
+        unsigned int IRQ = mem32read(INTBASE + DISABLEIRQ + offset);
+        IRQ = IRQ & ~(1 << irq);
+
+        mem32write(INTBASE + DISABLEIRQ + offset, IRQ);
+    }
 }
 
 int isinterrupt(char interrupt) {
     unsigned int rPending = 0;
     char irq = interrupt;
 
-    if (interrupt > 31) {
+    if (interrupt > 63) {
+        rPending = mem32read(INTBASE + 0x200);
+        irq -= 64;
+    } else if (interrupt > 31) {
         rPending = mem32read(INTBASE + PENDINGIRQ + 0x4);
         irq -= 32;
     } else {

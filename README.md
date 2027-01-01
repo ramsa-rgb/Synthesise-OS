@@ -13,6 +13,7 @@ Memory Map - BCM2835
 0x0000~0x8000 Reserved.
 0x8000~0x48000 Bootloader - 4KiB
 -- Free --
+0x026e3000~0x026e4000 - Mailbox Buffer - 4KiB
 0x026e4000~0x026e8000 - TTBR0
 0x026e8000~0x026ec000 - TTBR1
 0x026ec000~0x026f0000 - FIQ32 Stack - 16KiB

@@ -12,6 +12,7 @@
 
 #define MMU_CACHE_DEVICE (1 << 2) // 장치 캐시
 #define MMU_CACHE_NORMAL (2 << 2) // 일반 캐시
+#define MMU_CACHE_NONCACHE (1 << 12) // 캐시 X
 
 // Size는 MB 단위.
 void CreateKernelPage(unsigned int VirtualAddress, unsigned int RealAddress, unsigned int Size);
