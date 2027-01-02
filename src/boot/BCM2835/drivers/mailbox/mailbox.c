@@ -39,7 +39,7 @@ void mailboxisr() {
         // 읽을 공간이 있다면 -> RX 인터럽트
 
         unsigned int rMAIL0_READ = mem32read(MAILBOX_BASE + MAIL0_READ);
-        if (rMAIL0_READ == (BUFFER | CommandBuffer[7])) {
+        if (rMAIL0_READ == (0xc0000000 | BUFFER | CommandBuffer[7])) {
             bootglobal[6] = CommandBuffer[3];
             kmemcpy((unsigned int)bootglobal[5], (unsigned int)&CommandBuffer[5], CommandBuffer[3]);
         }
@@ -47,6 +47,11 @@ void mailboxisr() {
 }
 
 void get_board_revision() {
+    // MAIL0 비우기
+    while ((((mem32read(MAILBOX_BASE + MAIL0_STATUS) >> 30) & 1) == 0)) {
+        mem32read(MAILBOX_BASE + MAIL0_READ);
+    }
+
     // 헤더
     CommandBuffer[0] = 7 * 4; // Buffer Size
     CommandBuffer[1] = 0; // Call Result
@@ -65,10 +70,17 @@ void get_board_revision() {
     // 빌때까지 기다리기
     while (((mem32read(MAILBOX_BASE + MAIL1_STATUS) >> 31) & 1) == 1);
 
-    // GPU 주소와 ARM -> GPU 채널인 8번 적용.
+    // DSB
     __asm__ __volatile__(
         "ldr r0, =0\n"
         "mcr p15, 0, r0, c7, c10, 4"
     );
-    mem32write(MAILBOX_BASE + MAIL1_WRITE, BUFFER | 0x8);
+    // GPU 주소와 ARM -> GPU 채널인 8번 적용.
+    mem32write(MAILBOX_BASE + MAIL1_WRITE, 0xc0000000 | BUFFER | 0x8);
+
+    // 명령어, 데이터 캐시 무효화
+    __asm__ __volatile__ (
+        "ldr r0, =0\n"
+        "MCR p15, 0, r0, c7, c7, 0"
+    );
 }

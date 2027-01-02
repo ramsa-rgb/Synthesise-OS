@@ -9,8 +9,9 @@
 _start:
     // 쓰레기 값 치우기
     // 0x1c000000은 512MB에서 BCM2835 GPU 예약된 메모리 주소를 정의한 값(64)을 뺀것.
-    LDR r2, =0x10000000
     LDR r0, =0x00010000
+    LDR r1, =0
+    LDR r2, =0x10000000
     LDR r3, =0
     LDR r4, =0
     LDR r5, =0
@@ -22,10 +23,6 @@ _start:
         CMP r0, r2
 
         BLO clearmem_loop
-
-    mov r1, pc
-    ldr r0, =0x026e0000
-    str r1, [r0]
 
     // 인터럽트 설정
     // 인터럽트 비활성화

@@ -91,8 +91,6 @@ void main() {
 
     mmc_init();
 
-    Delay(1000000);
-
     mailboxinit();
     mailboxint();
 
@@ -100,7 +98,15 @@ void main() {
 
     print_str(Heap1);
 
+    print_hex(mem32read(MAILBOX_BASE + MAIL0_STATUS));
+    print_hex(mem32read(MAILBOX_BASE + MAIL1_STATUS));
+
     get_board_revision();
+
+    print_hex(mem32read(MAILBOX_BASE + MAIL0_STATUS));
+    print_hex(mem32read(MAILBOX_BASE + MAIL1_STATUS));
+
+    unsigned int* CommandBuffer = (unsigned int*)BUFFER;
 
     //char* config = (char*)mmc_read(List[4], 0);
     //print_str(config);
