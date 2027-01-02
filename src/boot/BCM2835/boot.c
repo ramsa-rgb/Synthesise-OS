@@ -40,8 +40,8 @@ void main() {
     __asm__ __volatile__ (
         "mrc p15, 0, %0, c12, c0, 0" 
         : "=r" (vbar)  // 출력 피연산자: 범용 레지스터 값을 memory에 기록
-        :                // 입력 피연산자: 없음
-        :                // Clobber 리스트: 없음
+        :
+        :
     );
 
     bootglobal = kmalloc(4 * 16);

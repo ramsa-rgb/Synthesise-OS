@@ -39,7 +39,7 @@ void mailboxisr() {
         // 읽을 공간이 있다면 -> RX 인터럽트
 
         unsigned int rMAIL0_READ = mem32read(MAILBOX_BASE + MAIL0_READ);
-        if (rMAIL0_READ == (0xc0000000 | BUFFER | CommandBuffer[7])) {
+        if (rMAIL0_READ == (BUFFER | CommandBuffer[7])) {
             bootglobal[6] = CommandBuffer[3];
             kmemcpy((unsigned int)bootglobal[5], (unsigned int)&CommandBuffer[5], CommandBuffer[3]);
         }
@@ -76,11 +76,13 @@ void get_board_revision() {
         "mcr p15, 0, r0, c7, c10, 4"
     );
     // GPU 주소와 ARM -> GPU 채널인 8번 적용.
-    mem32write(MAILBOX_BASE + MAIL1_WRITE, 0xc0000000 | BUFFER | 0x8);
+    mem32write(MAILBOX_BASE + MAIL1_WRITE, BUFFER | 0x8);
 
     // 명령어, 데이터 캐시 무효화
     __asm__ __volatile__ (
         "ldr r0, =0\n"
         "MCR p15, 0, r0, c7, c7, 0"
     );
+
+    print_hex(BUFFER | 0x8);
 }
